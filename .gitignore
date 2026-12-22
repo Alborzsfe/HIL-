@@ -1,0 +1,20 @@
+# Keep the reusable source and templates only.
+results/
+slprj/
+*_sldrt_win64/
+*_sldrt*/
+*_grt_rtw/
+*_ert_rtw/
+*.slxc
+*.rxw64
+*.mexw64
+*.asv
+*.slx.autosave
+*.slx.r20*
+*.m~
+*.bak
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+desktop.ini
