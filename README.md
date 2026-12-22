@@ -1,16 +1,22 @@
-# Low-Cost HIL Real-Time Benchmarks
+# Real-time benchmarks for power electronics
 
-**MATLAB / Simulink · Power electronics · Real-time execution and timing analysis**
+**Alborz Seifaei** · MATLAB / Simulink · Simulink Desktop Real-Time
 
-Maintainer: **Alborz Seifaei**
+How reliably can a desktop run predictive power control every **100 µs**? This project measures both the time spent computing each step and the actual spacing between successive timestamps. It covers 12 runnable experiments, from circuit models to finite-control-set direct power control (FCS-DPC).
 
-A reproducible benchmark suite for investigating the feasibility of low-cost real-time simulation as a foundation for Hardware-in-the-Loop (HIL) testing. The experiments progress from simple dynamic systems to predictive direct power control (FCS-DPC) and simulated delay compensation.
+## Three minutes of timing data
 
-The objective is to distinguish computational capacity from deterministic scheduling, and to evaluate numerical behavior, execution-time distributions, and timing jitter before introducing external controller hardware.
+Across three independent 60-second runs, the simulated grid-connected inverter and controller averaged **1.53 µs of computation per step**. Only **4 of 1.8 million** recorded execution times exceeded 100 µs. Yet **221 timestamp intervals** lasted at least 200 µs, including **42** lasting at least 1 ms.
 
-> **Scope:** These are real-time simulations on a desktop real-time target. The plant and controller are simulated; no physical controller or external I/O is connected. This repository does not establish a validated controller-HIL system or guarantee hard real-time performance.
+![Peak absolute jitter by second for three runs, showing occasional spikes above one millisecond in every run](timing/timing.png)
 
-## Key findings from archived runs
+Run 2 averaged **9,999.99 Hz** and still recorded a **1.170 ms** interval. Average rate alone would have hidden that event. The logs do not establish its cause or the number of missed deadlines.
+
+[Timing study and data](timing/) · [MATLAB entry point](timing/START_HERE.m) · [Rebuild the figure](timing/plot.py) · [Full experiment guide](REPRODUCE.md)
+
+**HIL readiness.** The desktop kernel runs the plant and controller together. An external controller, physical I/O latency and hard real-time guarantees remain untested.
+
+## Earlier short-run benchmarks
 
 | Experiment | Observation |
 | --- | --- |
@@ -81,7 +87,7 @@ Generated output includes MAT files, CSV samples, timing statistics, plots and r
 
 ## Limitations and next steps
 
-- Extend timing tests to longer durations, repeated runs and varying system load.
+- Repeat the 60-second study under controlled load and extend continuous capture beyond one minute.
 - Measure deadline misses and input/output latency independently rather than inferring them from average execution time.
 - Compare offline and real-time responses at finer time steps and against an independent reference model.
 - Connect an external controller with appropriate electrical interfaces and verify end-to-end closed-loop timing.
@@ -89,6 +95,6 @@ Generated output includes MAT files, CSV samples, timing statistics, plots and r
 
 ## Repository verification
 
-The source package was checked for the presence and integrity of the supplied MATLAB entry points and Simulink model archives. Run `python tools/check_package.py` for the static package check. MATLAB execution was not repeated during repository preparation. The PDFs are preserved historical artifacts and may retain their original package branding.
+The source package was checked for the presence and integrity of the supplied MATLAB entry points and Simulink model archives. Run `python tools/check_package.py` for the static package check. The timing study includes hardware-hosted desktop kernel measurements supplied by the maintainer. The PDFs are preserved historical artifacts and may retain their original package branding.
 
 See [reproducibility and attribution notes](docs/BENCHMARKS.md).
