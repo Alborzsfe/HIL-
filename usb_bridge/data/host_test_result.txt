@@ -1,0 +1,6 @@
+29 Dec 2026 — verified on host, no board connected
+GOLDEN_HEX=A55A01012A000A0000002EFBFFFF000000808612
+PASS CRC, signed-endian, 1000 frames, corrupt-frame rejection/resync, echo, PI duplicate/wrap/stale/range/reset and 2000 saturation checks.
+PASS C replay of actual Simulink trace: samples=201, max_abs_duty_difference_ppm=0, greater_than_1_ppm=0
+Both host-side tests passed. No device or USB timing was exercised.
+Compiler: Visual Studio 2022 C compiler (x64 host).

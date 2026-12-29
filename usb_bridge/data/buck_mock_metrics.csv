@@ -1,0 +1,2 @@
+MaxSolverVoltageDifference_V,RmsSolverVoltageDifference_V,MaxSolverCurrentDifference_A,Final100msMaxTrackingError_V,PeakVoltage_V,MinDuty,MaxDuty
+0.000559819675723716,4.36347546825669e-05,0.000385337981967271,0.000287999999997623,35.552526828512,0.303316,0.812

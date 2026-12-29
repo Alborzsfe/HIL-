@@ -1,8 +1,57 @@
-# Real-time benchmarks for power electronics
+# Real-time simulation & embedded controller verification
 
-**Alborz Seifaei** · MATLAB / Simulink · Simulink Desktop Real-Time
+**Alborz Seifaei** · MATLAB / Simulink · C · STM32 · Embedded systems
 
-How reliably can a desktop run predictive power control every **100 µs**? This project measures both the time spent computing each step and the actual spacing between successive timestamps. It covers 12 runnable experiments, from circuit models to finite-control-set direct power control (FCS-DPC).
+A reproducible, low-cost platform for investigating real-time power-control simulation and preparing a controller-hardware-in-the-loop (CHIL) workflow. The project separates **numerical correctness, execution time, timestamp jitter, and communication latency** instead of treating average execution speed as a real-time guarantee.
+
+> Current status: desktop real-time simulation and the host-side USB/UART protocol are validated. The STM32F401RCT6 board integration is prepared; physical communication, firmware flashing and end-to-end CHIL timing have **not** yet been tested.
+
+## Latest milestone · 29 December 2026
+
+The simulated plant now has a two-rate communication interface for an external controller. Portable C framing and controller logic were exercised on the host, cross-compiled for Cortex-M4, and compared independently against a recorded Simulink trace.
+
+| Validation | Measured result |
+| --- | ---: |
+| Binary request/response tests | 1,000 successful host-side exchanges in C and MATLAB |
+| PI saturation checks | 2,000 passed |
+| Simulink mock echo | 101 / 101 valid samples |
+| C vs. MATLAB/Simulink PI replay | 201 samples; **0 ppm** maximum duty difference |
+| Averaged Buck model vs. independent RK4 integration | 22.16 µV maximum voltage difference with ramp reference |
+| Real-time recovery captures | 2 × 100,000 timestamp intervals, with and without artificial load |
+
+![Simulated Buck voltage tracking a ramp reference, from the recorded Simulink run](usb_bridge/data/buck_voltage.svg)
+
+The 24 V averaged Buck plant uses a 100 µs model step and a 10 ms PI update. The 12 V reference ramp reached 12.8452 V peak; maximum tracking error in the final 100 ms was 0.288 mV. A step reference initially reached 35.553 V in this software model, so a ramp was chosen for the demonstration. These are simulation results, not physical converter performance.
+
+**[USB/UART interface, reproducible code and test data](usb_bridge/)** · [Host C tests](usb_bridge/run_host_tests.py) · [New timing results](timing/stage7/)
+
+```mermaid
+flowchart LR
+    A["Simulink plant<br/>100 µs"] <-->|"Vout, iL, reference / duty"| B["20-byte framed UART<br/>CRC + sequence"]
+    B <-->|"USB via FT232"| C["STM32F401RCT6<br/>PI · 10 ms"]
+    B -. "software mock verified" .-> D["C / MATLAB host tests"]
+    C -. "physical validation pending" .-> E["Measure RTT and timeouts"]
+```
+
+The proposed 115200 baud UART has a theoretical 3.47 ms wire-time floor for a 40-byte round trip before USB, host and MCU overhead. The first bench target is therefore a 10 ms controller period, not 100 µs control over USB.
+
+## Quick start
+
+```bash
+python usb_bridge/run_host_tests.py
+```
+
+Requires a host C compiler (gcc/clang or Visual Studio Developer Command Prompt); no MATLAB license or board is needed for these host-side tests. To generate and run the Simulink mock models, open `usb_bridge/` in MATLAB R2024b:
+
+```matlab
+validate_protocol
+validate_buck_mock
+validate_buck_ramp
+build_usb_demo('mock')
+build_buck_usb('mock')
+```
+
+Builders generate the four mock/serial models on demand; the serial models require a programmed board and a real COM port. See the [lab setup and verification scope](usb_bridge/README.md).
 
 ## Three minutes of timing data
 
@@ -14,7 +63,7 @@ Run 2 averaged **9,999.99 Hz** and still recorded a **1.170 ms** interval. Avera
 
 [Timing study and data](timing/) · [MATLAB entry point](timing/START_HERE.m) · [Rebuild the figure](timing/plot.py) · [Full experiment guide](REPRODUCE.md)
 
-**HIL readiness.** The desktop kernel runs the plant and controller together. An external controller, physical I/O latency and hard real-time guarantees remain untested.
+**Timing scope.** The desktop kernel runs the plant and controller together. An external controller, physical I/O latency and hard real-time guarantees remain untested. The later [recovery runs](timing/stage7/) are reported separately.
 
 ## Earlier short-run benchmarks
 
@@ -87,10 +136,10 @@ Generated output includes MAT files, CSV samples, timing statistics, plots and r
 
 ## Limitations and next steps
 
-- Repeat the 60-second study under controlled load and extend continuous capture beyond one minute.
+- Repair extended External Mode capture and repeat long runs under controlled load. A 600 s attempt did not return valid logs; two independent 10 s recovery captures succeeded.
 - Measure deadline misses and input/output latency independently rather than inferring them from average execution time.
 - Compare offline and real-time responses at finer time steps and against an independent reference model.
-- Connect an external controller with appropriate electrical interfaces and verify end-to-end closed-loop timing.
+- Build and flash the STM32F401RCT6 HAL project, test physical UART/FT232 echo and record round-trip latency, then test the simulated Buck loop with the physical controller.
 - The 50 µs experiment is report-only; an executable runner was not included.
 
 ## Repository verification

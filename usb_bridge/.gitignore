@@ -1,0 +1,7 @@
+HIL_USB_Echo_*.slx
+HIL_Buck_PI_*.slx
+/buck_*csv
+/usb_roundtrip.csv
+*.obj
+*.exe
+*.o
